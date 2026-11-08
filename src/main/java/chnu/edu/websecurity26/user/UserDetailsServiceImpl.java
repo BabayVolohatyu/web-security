@@ -39,6 +39,30 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .roles(List.of(Role.ADMIN))
                 .build();
         repository.save(user);
+
+        User tom = User.builder()
+                .id("2")
+                .firstName("Tom")
+                .lastName("Thompson")
+                .email("tom@mail.com")
+                .password(passwordEncoder.encode("user"))
+                .enabled(true)
+                .accountLocked(false)
+                .roles(List.of(Role.USER))
+                .build();
+        repository.save(tom);
+
+        User olena = User.builder()
+                .id("3")
+                .firstName("Olena")
+                .lastName("Keeper")
+                .email("olena@mail.com")
+                .password(passwordEncoder.encode("superadmin"))
+                .enabled(true)
+                .accountLocked(false)
+                .roles(List.of(Role.SUPERADMIN))
+                .build();
+        repository.save(olena);
     }
 
     @Override

@@ -47,55 +47,55 @@ public class AccessTests {
     }
 
     @Test
-    @WithMockUser(username = "admin", password = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", password = "admin", authorities = {"ADMIN"})
     void adminCanReadAdminHello() throws Exception {
         assertOk("/api/v1/items/hello/admin", "Hello Admin!");
     }
 
     @Test
-    @WithMockUser(username = "user", password = "user", roles = {"USER"})
+    @WithMockUser(username = "user", password = "user", authorities = {"USER"})
     void userCannotReadAdminHello() throws Exception {
         assertDenied("/api/v1/items/hello/admin", 403, "Forbidden");
     }
 
     @Test
-    @WithMockUser(username = "superadmin", password = "superadmin", roles = {"SUPERADMIN"})
+    @WithMockUser(username = "superadmin", password = "superadmin", authorities = {"SUPERADMIN"})
     void superadminCannotReadAdminHello() throws Exception {
         assertDenied("/api/v1/items/hello/admin", 403, "Forbidden");
     }
 
     @Test
-    @WithMockUser(username = "user", password = "user", roles = {"USER"})
+    @WithMockUser(username = "user", password = "user", authorities = {"USER"})
     void userCanReadUserHello() throws Exception {
         assertOk("/api/v1/items/hello/user", "Hello!, user");
     }
 
     @Test
-    @WithMockUser(username = "admin", password = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", password = "admin", authorities = {"ADMIN"})
     void adminCannotReadUserHello() throws Exception {
         assertDenied("/api/v1/items/hello/user", 403, "Forbidden");
     }
 
     @Test
-    @WithMockUser(username = "superadmin", password = "superadmin", roles = {"SUPERADMIN"})
+    @WithMockUser(username = "superadmin", password = "superadmin", authorities = {"SUPERADMIN"})
     void superadminCannotReadUserHello() throws Exception {
         assertDenied("/api/v1/items/hello/user", 403, "Forbidden");
     }
 
     @Test
-    @WithMockUser(username = "admin", password = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", password = "admin", authorities = {"ADMIN"})
     void adminCanReadStaffHello() throws Exception {
         assertOk("/api/v1/items/hello/man", "Hello, man!");
     }
 
     @Test
-    @WithMockUser(username = "superadmin", password = "superadmin", roles = {"SUPERADMIN"})
+    @WithMockUser(username = "superadmin", password = "superadmin", authorities = {"SUPERADMIN"})
     void superadminCanReadStaffHello() throws Exception {
         assertOk("/api/v1/items/hello/man", "Hello, man!");
     }
 
     @Test
-    @WithMockUser(username = "user", password = "user", roles = {"USER"})
+    @WithMockUser(username = "user", password = "user", authorities = {"USER"})
     void userCannotReadStaffHello() throws Exception {
         assertDenied("/api/v1/items/hello/man", 403, "Forbidden");
     }
