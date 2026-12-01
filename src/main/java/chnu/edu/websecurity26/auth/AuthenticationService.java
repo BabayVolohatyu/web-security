@@ -11,9 +11,11 @@ package chnu.edu.websecurity26.auth;
 import chnu.edu.websecurity26.jwt.JwtService;
 import chnu.edu.websecurity26.user.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 
@@ -25,6 +27,10 @@ public class AuthenticationService {
     private final JwtService jwtService;
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        if (request.getEmail() == null || request.getEmail().isBlank()
+                || request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required");
+        }
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),

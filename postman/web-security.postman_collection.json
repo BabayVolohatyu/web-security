@@ -78,6 +78,30 @@
       "value": "superadmin"
     },
     {
+      "key": "lockedEmail",
+      "value": "iryna@mail.com"
+    },
+    {
+      "key": "lockedJwtPassword",
+      "value": "locked"
+    },
+    {
+      "key": "closedEmail",
+      "value": "pavlo@mail.com"
+    },
+    {
+      "key": "closedJwtPassword",
+      "value": "closed"
+    },
+    {
+      "key": "unknownEmail",
+      "value": "nobody@mail.com"
+    },
+    {
+      "key": "badJwtPassword",
+      "value": "wrong-password"
+    },
+    {
       "key": "jwt",
       "value": ""
     },
@@ -2605,7 +2629,7 @@
     },
     {
       "name": "09 JWT token",
-      "description": "Git branch lab9. Run Get JWT first. It signs an HS384 token for John Smith and stores it in jwt and jwtAdmin. The filter is not installed yet, so sending that token to hello/admin still fails.",
+      "description": "Git branch lab9. The first three calls sign HS384 tokens for ADMIN, USER, and SUPERADMIN. The next five show a refused login. The filter is not installed yet, so a real token sent to hello/admin still fails.",
       "item": [
         {
           "name": "Get JWT (John Smith, ADMIN)",
@@ -2620,7 +2644,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "POST /auth/authenticate with email and password. The test script copies body.token into the environment.",
+            "description": "POST /auth/authenticate. Copies body.token into jwtAdmin. Authority inside the token is ADMIN.",
             "url": {
               "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
               "protocol": "{{protocol}}",
@@ -2672,6 +2696,418 @@
                   "});",
                   "pm.test('Token was stored', function () {",
                   "    pm.expect(pm.collectionVariables.get('jwtAdmin')).to.eql(token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get JWT (Tom Thompson, USER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Same endpoint. Authority inside the token is USER.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userJwtPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "let token = '';",
+                  "try {",
+                  "    const body = pm.response.json();",
+                  "    token = body && body.token ? body.token : '';",
+                  "} catch (error) {",
+                  "    token = '';",
+                  "}",
+                  "function keep(name, value) {",
+                  "    pm.collectionVariables.set(name, value);",
+                  "    pm.variables.set(name, value);",
+                  "    try { pm.environment.set(name, value); } catch (error) {}",
+                  "}",
+                  "keep('jwtUser', token);",
+                  "keep('jwt', token);",
+                  "pm.test('Authentication responded', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "pm.test('Token was stored', function () {",
+                  "    pm.expect(pm.collectionVariables.get('jwtUser')).to.eql(token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get JWT (Olena Keeper, SUPERADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Same endpoint. Authority inside the token is SUPERADMIN.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{superadminEmail}}\",\n  \"password\": \"{{superadminJwtPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "let token = '';",
+                  "try {",
+                  "    const body = pm.response.json();",
+                  "    token = body && body.token ? body.token : '';",
+                  "} catch (error) {",
+                  "    token = '';",
+                  "}",
+                  "function keep(name, value) {",
+                  "    pm.collectionVariables.set(name, value);",
+                  "    pm.variables.set(name, value);",
+                  "    try { pm.environment.set(name, value); } catch (error) {}",
+                  "}",
+                  "keep('jwtSuperadmin', token);",
+                  "keep('jwt', token);",
+                  "pm.test('Authentication responded', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "pm.test('Token was stored', function () {",
+                  "    pm.expect(pm.collectionVariables.get('jwtSuperadmin')).to.eql(token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "John's email with a password that does not match. Expect 401 and error Bad credentials.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{badJwtPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error text', function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Bad credentials\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "No such keeper. Expect 401 and error User not found.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{unknownEmail}}\",\n  \"password\": \"{{adminJwtPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error text', function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"User not found\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "JSON with email only. Expect 400 and error Email and password are required.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error text', function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Email and password are required\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Locked account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Iryna Moss, password locked, accountLocked true. Expect 401 and error Account is locked.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{lockedEmail}}\",\n  \"password\": \"{{lockedJwtPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error text', function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Account is locked\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disabled account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Pavlo Ant, password closed, enabled false. Expect 401 and error Account is disabled.",
+            "url": {
+              "raw": "{{protocol}}://{{host}}:{{port}}/auth/authenticate",
+              "protocol": "{{protocol}}",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "auth",
+                "authenticate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{closedEmail}}\",\n  \"password\": \"{{closedJwtPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error text', function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Account is disabled\");",
                   "});"
                 ]
               }
